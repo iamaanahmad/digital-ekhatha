@@ -37,6 +37,7 @@ export interface Translations {
     communityPosts: string;
     jobsSchemes: string;
     emergencyContacts: string;
+    masjid: string;
   };
   // Announcements
   announcements: {
@@ -213,6 +214,7 @@ const en: Translations = {
     communityPosts: "Community Posts",
     jobsSchemes: "Jobs & Schemes",
     emergencyContacts: "Emergency Contacts",
+    masjid: "Masjid",
   },
   announcements: {
     title: "Announcements",
@@ -381,6 +383,7 @@ const hi: Translations = {
     communityPosts: "समुदाय पोस्ट",
     jobsSchemes: "नौकरी व योजनाएं",
     emergencyContacts: "आपातकालीन संपर्क",
+    masjid: "मस्जिद",
   },
   announcements: {
     title: "घोषणाएं",
@@ -549,6 +552,7 @@ const ur: Translations = {
     communityPosts: "برادری پوسٹس",
     jobsSchemes: "ملازمت و اسکیمیں",
     emergencyContacts: "ہنگامی رابطے",
+    masjid: "مسجد",
   },
   announcements: {
     title: "اعلانات",
