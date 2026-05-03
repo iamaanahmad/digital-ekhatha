@@ -28,6 +28,7 @@ import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
+import { useLang } from "@/lib/i18n";
 
 const CATEGORIES = ["All", ...Object.values(PostCategory)];
 
@@ -44,10 +45,10 @@ export default function Community() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { t } = useLang();
   
   const params = category === "All" ? { status: "approved" as const } : { status: "approved" as const, category };
   
-  // Need to cast to any to bypass strict Orval types for params, or just use what we have
   const { data: posts, isLoading } = useListPosts(params as any, { 
     query: { queryKey: getListPostsQueryKey(params as any) } 
   });
@@ -57,8 +58,8 @@ export default function Community() {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getListPostsQueryKey() });
         toast({
-          title: "Post submitted!",
-          description: "Your post has been submitted and will appear after admin approval.",
+          title: t.community.submitSuccess,
+          description: t.community.submitSuccessDesc,
         });
         setIsDialogOpen(false);
         form.reset();
@@ -84,20 +85,20 @@ export default function Community() {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <PageHeader 
-        title="Community Posts" 
-        description="Share news, ask for help, or post updates to the village."
+        title={t.community.title} 
+        description={t.community.subtitle}
       >
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button size="lg" className="w-full md:w-auto font-semibold">
-              Create New Post
+            <Button size="lg" className="w-full md:w-auto font-bold text-lg">
+              {t.community.submitPost}
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-[500px]">
             <DialogHeader>
-              <DialogTitle>Create a Community Post</DialogTitle>
+              <DialogTitle>{t.community.submitPost}</DialogTitle>
               <DialogDescription>
-                Your post will be reviewed by the village admin before it is published.
+                {t.community.submitSuccessDesc}
               </DialogDescription>
             </DialogHeader>
             <Form {...form}>
@@ -107,9 +108,9 @@ export default function Community() {
                   name="title"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Title</FormLabel>
+                      <FormLabel>{t.community.postTitle}</FormLabel>
                       <FormControl>
-                        <Input placeholder="What is your post about?" {...field} />
+                        <Input placeholder="" {...field} className="text-lg h-12" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -120,17 +121,17 @@ export default function Community() {
                   name="category"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Category</FormLabel>
+                      <FormLabel>{t.community.category}</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select a category" />
+                          <SelectTrigger className="text-lg h-12">
+                            <SelectValue />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
                           {Object.values(CreatePostBodyCategory).map(cat => (
                             <SelectItem key={cat} value={cat}>
-                              {cat.replace("_", " ").replace(/\b\w/g, l => l.toUpperCase())}
+                              {t.community[cat as keyof typeof t.community] || cat}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -144,9 +145,9 @@ export default function Community() {
                   name="content"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Content</FormLabel>
+                      <FormLabel>{t.community.content}</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Write the details here..." className="min-h-[100px]" {...field} />
+                        <Textarea placeholder="" className="min-h-[120px] text-lg" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -158,9 +159,9 @@ export default function Community() {
                     name="authorName"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Your Name</FormLabel>
+                        <FormLabel>{t.community.authorName}</FormLabel>
                         <FormControl>
-                          <Input placeholder="John Doe" {...field} />
+                          <Input placeholder="" {...field} className="text-lg h-12" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -171,17 +172,17 @@ export default function Community() {
                     name="authorPhone"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Phone (Optional)</FormLabel>
+                        <FormLabel>{t.community.phone}</FormLabel>
                         <FormControl>
-                          <Input placeholder="9876543210" {...field} />
+                          <Input placeholder="" {...field} className="text-lg h-12" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
                 </div>
-                <Button type="submit" className="w-full mt-4" disabled={createPost.isPending}>
-                  {createPost.isPending ? "Submitting..." : "Submit for Approval"}
+                <Button type="submit" className="w-full mt-4 h-12 text-lg font-bold" disabled={createPost.isPending}>
+                  {createPost.isPending ? t.community.submitting : t.community.submit}
                 </Button>
               </form>
             </Form>
@@ -194,10 +195,10 @@ export default function Community() {
           <Badge 
             key={cat}
             variant={category === cat ? "default" : "outline"}
-            className="cursor-pointer text-sm py-1 px-3"
+            className="cursor-pointer text-base py-1.5 px-4"
             onClick={() => setCategory(cat)}
           >
-            {cat.replace("_", " ").replace(/\b\w/g, l => l.toUpperCase())}
+            {cat === "All" ? t.community.all : t.community[cat as keyof typeof t.community] || cat.replace("_", " ")}
           </Badge>
         ))}
       </div>
@@ -207,31 +208,31 @@ export default function Community() {
           Array(4).fill(0).map((_, i) => <Skeleton key={i} className="h-32 w-full" />)
         ) : posts?.length === 0 ? (
           <div className="text-center py-12 bg-muted/30 rounded-xl border border-dashed">
-            <p className="text-muted-foreground text-lg">No posts found in this category.</p>
+            <p className="text-muted-foreground text-lg">{t.community.noPosts}</p>
           </div>
         ) : (
           posts?.map((post) => (
             <Card key={post.id} className="overflow-hidden">
-              <CardContent className="p-5 md:p-6">
+              <CardContent className="p-6 md:p-8">
                 <div className="flex justify-between items-start mb-3">
-                  <Badge variant="secondary" className="capitalize text-xs">
-                    {post.category.replace("_", " ")}
+                  <Badge variant="secondary" className="capitalize text-sm px-2">
+                    {t.community[post.category as keyof typeof t.community] || post.category.replace("_", " ")}
                   </Badge>
-                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Clock className="w-3.5 h-3.5" />
+                  <span className="flex items-center gap-1 text-sm font-medium text-muted-foreground">
+                    <Clock className="w-4 h-4" />
                     {format(new Date(post.createdAt), 'MMM d, yyyy')}
                   </span>
                 </div>
-                <h3 className="text-xl font-serif font-bold mb-3">{post.title}</h3>
-                <p className="text-muted-foreground mb-4 whitespace-pre-wrap">{post.content}</p>
-                <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground pt-4 border-t">
-                  <span className="flex items-center gap-1">
-                    <User className="w-4 h-4 text-primary" />
-                    <span className="font-medium text-foreground">{post.authorName}</span>
+                <h3 className="text-2xl font-serif font-bold mb-3">{post.title}</h3>
+                <p className="text-muted-foreground text-lg mb-6 whitespace-pre-wrap">{post.content}</p>
+                <div className="flex flex-wrap items-center gap-6 text-base font-medium text-muted-foreground pt-4 border-t">
+                  <span className="flex items-center gap-2">
+                    <User className="w-5 h-5 text-primary" />
+                    <span className="text-foreground">{post.authorName}</span>
                   </span>
                   {post.authorPhone && (
-                    <a href={`tel:${post.authorPhone}`} className="flex items-center gap-1 hover:text-primary transition-colors">
-                      <Phone className="w-4 h-4" />
+                    <a href={`tel:${post.authorPhone}`} className="flex items-center gap-2 hover:text-primary transition-colors">
+                      <Phone className="w-5 h-5" />
                       {post.authorPhone}
                     </a>
                   )}

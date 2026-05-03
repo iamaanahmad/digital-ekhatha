@@ -7,9 +7,11 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Calendar as CalendarIcon, MapPin, Clock } from "lucide-react";
 import { format, isPast, isToday } from "date-fns";
+import { useLang } from "@/lib/i18n";
 
 export default function Events() {
   const [filter, setFilter] = useState<string>("upcoming");
+  const { t } = useLang();
   
   const params = filter === "upcoming" ? { upcoming: true } : {};
   const { data: events, isLoading } = useListEvents(params, { 
@@ -19,15 +21,15 @@ export default function Events() {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <PageHeader 
-        title="Village Events" 
-        description="Festivals, meetings, and cultural programs happening in Ekhatha."
+        title={t.events.title} 
+        description={t.events.subtitle}
       />
       
       <div className="mb-6">
         <Tabs value={filter} onValueChange={setFilter} className="w-full md:w-auto">
           <TabsList className="h-12 w-full md:w-auto grid grid-cols-2 bg-muted/50">
             <TabsTrigger value="upcoming" className="text-base data-[state=active]:bg-background">Upcoming</TabsTrigger>
-            <TabsTrigger value="all" className="text-base data-[state=active]:bg-background">All Events</TabsTrigger>
+            <TabsTrigger value="all" className="text-base data-[state=active]:bg-background">{t.events.all}</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
@@ -37,7 +39,7 @@ export default function Events() {
           Array(3).fill(0).map((_, i) => <Skeleton key={i} className="h-32 w-full" />)
         ) : events?.length === 0 ? (
           <div className="text-center py-12 bg-muted/30 rounded-xl border border-dashed">
-            <p className="text-muted-foreground text-lg">No events found.</p>
+            <p className="text-muted-foreground text-lg">{t.events.noEvents}</p>
           </div>
         ) : (
           events?.map((event) => {
@@ -55,7 +57,7 @@ export default function Events() {
                   <CardContent className="p-6 flex-1 flex flex-col justify-center">
                     <div className="flex justify-between items-start mb-2">
                       <Badge variant={isEventPast ? "secondary" : "default"} className="capitalize">
-                        {event.category.replace("_", " ")}
+                        {t.events[event.category as keyof typeof t.events] || event.category.replace("_", " ")}
                       </Badge>
                       {isToday(eventDate) && (
                         <Badge variant="destructive" className="animate-pulse">Today</Badge>

@@ -7,6 +7,7 @@ import emergencyRouter from "./emergency";
 import eventsRouter from "./events";
 import jobsRouter from "./jobs";
 import dashboardRouter from "./dashboard";
+import rolesRouter from "./roles";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use(emergencyRouter);
 router.use(eventsRouter);
 router.use(jobsRouter);
 router.use(dashboardRouter);
+router.use(rolesRouter);
 
 export default router;

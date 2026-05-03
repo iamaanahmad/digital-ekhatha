@@ -7,9 +7,11 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Briefcase, Landmark, BookOpen, GraduationCap, Phone, User, CalendarDays } from "lucide-react";
 import { format } from "date-fns";
+import { useLang } from "@/lib/i18n";
 
 export default function Jobs() {
   const [type, setType] = useState<string>("all");
+  const { t } = useLang();
   
   const params: any = type === "all" ? {} : { type };
   const { data: jobs, isLoading } = useListJobListings(params, { 
@@ -26,31 +28,21 @@ export default function Jobs() {
     }
   };
 
-  const getTypeName = (jobType: string) => {
-    switch (jobType) {
-      case "job": return "Local Job";
-      case "govt_scheme": return "Govt Scheme";
-      case "tuition": return "Tuition";
-      case "training": return "Training";
-      default: return jobType.replace("_", " ");
-    }
-  };
-
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <PageHeader 
-        title="Jobs & Education" 
-        description="Local employment opportunities, government schemes, and educational resources."
+        title={t.jobs.title} 
+        description={t.jobs.subtitle}
       />
       
       <div className="mb-6 overflow-x-auto pb-2">
         <Tabs value={type} onValueChange={setType} className="w-full min-w-max">
           <TabsList className="h-12 w-full bg-muted/50">
-            <TabsTrigger value="all" className="text-base flex-1 data-[state=active]:bg-background">All</TabsTrigger>
-            <TabsTrigger value="job" className="text-base flex-1 data-[state=active]:bg-background">Jobs</TabsTrigger>
-            <TabsTrigger value="govt_scheme" className="text-base flex-1 data-[state=active]:bg-background">Schemes</TabsTrigger>
-            <TabsTrigger value="tuition" className="text-base flex-1 data-[state=active]:bg-background">Tuitions</TabsTrigger>
-            <TabsTrigger value="training" className="text-base flex-1 data-[state=active]:bg-background">Trainings</TabsTrigger>
+            <TabsTrigger value="all" className="text-base flex-1 data-[state=active]:bg-background">{t.jobs.all}</TabsTrigger>
+            <TabsTrigger value="job" className="text-base flex-1 data-[state=active]:bg-background">{t.jobs.job}</TabsTrigger>
+            <TabsTrigger value="govt_scheme" className="text-base flex-1 data-[state=active]:bg-background">{t.jobs.govt_scheme}</TabsTrigger>
+            <TabsTrigger value="tuition" className="text-base flex-1 data-[state=active]:bg-background">{t.jobs.tuition}</TabsTrigger>
+            <TabsTrigger value="training" className="text-base flex-1 data-[state=active]:bg-background">{t.jobs.training}</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
@@ -60,7 +52,7 @@ export default function Jobs() {
           Array(4).fill(0).map((_, i) => <Skeleton key={i} className="h-48 w-full" />)
         ) : jobs?.length === 0 ? (
           <div className="col-span-full text-center py-12 bg-muted/30 rounded-xl border border-dashed">
-            <p className="text-muted-foreground text-lg">No listings found for this category.</p>
+            <p className="text-muted-foreground text-lg">{t.jobs.noJobs}</p>
           </div>
         ) : (
           jobs?.map((job) => (
@@ -74,7 +66,7 @@ export default function Jobs() {
                     <div>
                       <h3 className="font-bold text-xl leading-tight line-clamp-2">{job.title}</h3>
                       <div className="text-sm font-medium text-muted-foreground mt-1">
-                        {getTypeName(job.type)}
+                        {t.jobs[job.type as keyof typeof t.jobs] || job.type.replace("_", " ")}
                       </div>
                     </div>
                   </div>
@@ -88,7 +80,7 @@ export default function Jobs() {
                   {job.deadline && (
                     <div className="flex items-center gap-2 text-sm">
                       <CalendarDays className="w-4 h-4 text-destructive" />
-                      <span className="font-medium text-destructive">Deadline: {format(new Date(job.deadline), 'MMM d, yyyy')}</span>
+                      <span className="font-medium text-destructive">{t.jobs.deadline}: {format(new Date(job.deadline), 'MMM d, yyyy')}</span>
                     </div>
                   )}
                   

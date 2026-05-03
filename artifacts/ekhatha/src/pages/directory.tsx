@@ -8,11 +8,13 @@ import { Input } from "@/components/ui/input";
 import { Search, MapPin, Phone, Clock, Store, User, Wrench } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDebounce } from "use-debounce";
+import { useLang } from "@/lib/i18n";
 
 export default function Directory() {
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebounce(search, 300);
   const [type, setType] = useState<string>("all");
+  const { t } = useLang();
   
   const params: any = {};
   if (debouncedSearch) params.search = debouncedSearch;
@@ -34,15 +36,15 @@ export default function Directory() {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <PageHeader 
-        title="Smart Directory" 
-        description="Find local shops, trusted services, and important people in Ekhatha."
+        title={t.directory.title} 
+        description={t.directory.subtitle}
       />
       
       <div className="flex flex-col md:flex-row gap-4 mb-6">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <Input 
-            placeholder="Search by name, category, or service..." 
+            placeholder={t.directory.search} 
             className="pl-10 h-12 text-base md:text-lg bg-background"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -50,10 +52,10 @@ export default function Directory() {
         </div>
         <Tabs value={type} onValueChange={setType} className="w-full md:w-auto">
           <TabsList className="h-12 w-full md:w-auto grid grid-cols-4 bg-muted/50">
-            <TabsTrigger value="all" className="text-base data-[state=active]:bg-background">All</TabsTrigger>
-            <TabsTrigger value="shop" className="text-base data-[state=active]:bg-background">Shops</TabsTrigger>
-            <TabsTrigger value="service" className="text-base data-[state=active]:bg-background">Services</TabsTrigger>
-            <TabsTrigger value="person" className="text-base data-[state=active]:bg-background">People</TabsTrigger>
+            <TabsTrigger value="all" className="text-base data-[state=active]:bg-background">{t.directory.all}</TabsTrigger>
+            <TabsTrigger value="shop" className="text-base data-[state=active]:bg-background">{t.directory.shop}</TabsTrigger>
+            <TabsTrigger value="service" className="text-base data-[state=active]:bg-background">{t.directory.service}</TabsTrigger>
+            <TabsTrigger value="person" className="text-base data-[state=active]:bg-background">{t.directory.person}</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
@@ -63,7 +65,7 @@ export default function Directory() {
           Array(6).fill(0).map((_, i) => <Skeleton key={i} className="h-48 w-full" />)
         ) : entries?.length === 0 ? (
           <div className="col-span-full text-center py-12 bg-muted/30 rounded-xl border border-dashed">
-            <p className="text-muted-foreground text-lg">No directory entries found matching your criteria.</p>
+            <p className="text-muted-foreground text-lg">{t.directory.noEntries}</p>
           </div>
         ) : (
           entries?.map((entry) => (

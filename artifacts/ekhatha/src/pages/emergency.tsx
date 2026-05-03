@@ -4,8 +4,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { PhoneCall, HeartPulse, Shield, Zap, Stethoscope, Truck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useLang } from "@/lib/i18n";
 
 export default function Emergency() {
+  const { t } = useLang();
   const { data: contacts, isLoading } = useListEmergencyContacts({ 
     query: { queryKey: getListEmergencyContactsQueryKey() } 
   });
@@ -48,8 +50,8 @@ export default function Emergency() {
             <PhoneCall className="w-8 h-8" />
           </div>
           <div>
-            <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight text-destructive">Emergency Contacts</h1>
-            <p className="text-lg text-destructive/80 mt-2 font-medium">Tap any number below to call immediately.</p>
+            <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight text-destructive">{t.emergency.title}</h1>
+            <p className="text-lg text-destructive/80 mt-2 font-medium">{t.emergency.subtitle}</p>
           </div>
         </div>
       </div>
@@ -68,7 +70,7 @@ export default function Emergency() {
         </div>
       ) : contacts?.length === 0 ? (
         <div className="text-center py-12 bg-muted/30 rounded-xl border border-dashed">
-          <p className="text-muted-foreground text-lg">No emergency contacts listed yet.</p>
+          <p className="text-muted-foreground text-lg">{t.emergency.noContacts}</p>
         </div>
       ) : (
         <div className="space-y-10">
@@ -82,7 +84,7 @@ export default function Emergency() {
                   <div className={`p-2 rounded-md ${getRoleColor(role)}`}>
                     {getRoleIcon(role)}
                   </div>
-                  {role.replace("_", " ")}s
+                  {t.emergency[role as keyof typeof t.emergency] || role.replace("_", " ")}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {roleContacts.map((contact) => (
