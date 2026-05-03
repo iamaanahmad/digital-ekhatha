@@ -3,20 +3,34 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Ekhatha Village API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: announcements
+    description: Village announcements
+  - name: posts
+    description: Community posts
+  - name: directory
+    description: Village directory (shops, services, people)
+  - name: emergency
+    description: Emergency contacts
+  - name: events
+    description: Village events
+  - name: jobs
+    description: Jobs and education
+  - name: dashboard
+    description: Dashboard summary
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +38,460 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /announcements:
+    get:
+      operationId: listAnnouncements
+      tags: [announcements]
+      summary: List all announcements
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of announcements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Announcement"
+    post:
+      operationId: createAnnouncement
+      tags: [announcements]
+      summary: Create an announcement (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAnnouncementBody"
+      responses:
+        "201":
+          description: Announcement created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Announcement"
+
+  /announcements/{id}:
+    get:
+      operationId: getAnnouncement
+      tags: [announcements]
+      summary: Get a single announcement
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Announcement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Announcement"
+    delete:
+      operationId: deleteAnnouncement
+      tags: [announcements]
+      summary: Delete an announcement
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /posts:
+    get:
+      operationId: listPosts
+      tags: [posts]
+      summary: List community posts
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, approved, rejected]
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of posts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Post"
+    post:
+      operationId: createPost
+      tags: [posts]
+      summary: Submit a community post (pending approval)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePostBody"
+      responses:
+        "201":
+          description: Post submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+
+  /posts/{id}:
+    get:
+      operationId: getPost
+      tags: [posts]
+      summary: Get a post
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+    patch:
+      operationId: updatePostStatus
+      tags: [posts]
+      summary: Approve or reject a post (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePostStatusBody"
+      responses:
+        "200":
+          description: Updated post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+    delete:
+      operationId: deletePost
+      tags: [posts]
+      summary: Delete a post
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /directory:
+    get:
+      operationId: listDirectoryEntries
+      tags: [directory]
+      summary: List shops, services, and people
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [shop, service, person]
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Directory entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DirectoryEntry"
+    post:
+      operationId: createDirectoryEntry
+      tags: [directory]
+      summary: Add a directory entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDirectoryEntryBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DirectoryEntry"
+
+  /directory/{id}:
+    get:
+      operationId: getDirectoryEntry
+      tags: [directory]
+      summary: Get a directory entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Directory entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DirectoryEntry"
+    patch:
+      operationId: updateDirectoryEntry
+      tags: [directory]
+      summary: Update a directory entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDirectoryEntryBody"
+      responses:
+        "200":
+          description: Updated entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DirectoryEntry"
+    delete:
+      operationId: deleteDirectoryEntry
+      tags: [directory]
+      summary: Delete a directory entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /emergency:
+    get:
+      operationId: listEmergencyContacts
+      tags: [emergency]
+      summary: List all emergency contacts
+      responses:
+        "200":
+          description: Emergency contacts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EmergencyContact"
+    post:
+      operationId: createEmergencyContact
+      tags: [emergency]
+      summary: Add an emergency contact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEmergencyContactBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmergencyContact"
+
+  /emergency/{id}:
+    delete:
+      operationId: deleteEmergencyContact
+      tags: [emergency]
+      summary: Delete an emergency contact
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /events:
+    get:
+      operationId: listEvents
+      tags: [events]
+      summary: List upcoming village events
+      parameters:
+        - name: upcoming
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Event"
+    post:
+      operationId: createEvent
+      tags: [events]
+      summary: Create a village event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEventBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+
+  /events/{id}:
+    delete:
+      operationId: deleteEvent
+      tags: [events]
+      summary: Delete an event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /jobs:
+    get:
+      operationId: listJobListings
+      tags: [jobs]
+      summary: List jobs and education opportunities
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [job, govt_scheme, tuition, training]
+      responses:
+        "200":
+          description: Job listings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/JobListing"
+    post:
+      operationId: createJobListing
+      tags: [jobs]
+      summary: Post a job or education listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateJobListingBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobListing"
+
+  /jobs/{id}:
+    delete:
+      operationId: deleteJobListing
+      tags: [jobs]
+      summary: Delete a job listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Get recent activity feed
+      responses:
+        "200":
+          description: Recent activity items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +499,321 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    Announcement:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+        category:
+          type: string
+          enum: [panchayat, electricity, water, government_scheme, school, general]
+        isUrgent:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, title, content, category, isUrgent, createdAt]
+
+    CreateAnnouncementBody:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        category:
+          type: string
+          enum: [panchayat, electricity, water, government_scheme, school, general]
+        isUrgent:
+          type: boolean
+      required: [title, content, category, isUrgent]
+
+    Post:
+      type: object
+      properties:
+        id:
+          type: integer
+        authorName:
+          type: string
+        authorPhone:
+          type: string
+        title:
+          type: string
+        content:
+          type: string
+        category:
+          type: string
+          enum: [job_needed, lost_found, help_request, opinion, marriage_event, news]
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, authorName, title, content, category, status, createdAt]
+
+    CreatePostBody:
+      type: object
+      properties:
+        authorName:
+          type: string
+        authorPhone:
+          type: string
+        title:
+          type: string
+        content:
+          type: string
+        category:
+          type: string
+          enum: [job_needed, lost_found, help_request, opinion, marriage_event, news]
+      required: [authorName, title, content, category]
+
+    UpdatePostStatusBody:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [approved, rejected]
+      required: [status]
+
+    DirectoryEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          enum: [shop, service, person]
+        category:
+          type: string
+        description:
+          type: string
+        phone:
+          type: string
+        address:
+          type: string
+        workingHours:
+          type: string
+        mapsLink:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, type, category, createdAt]
+
+    CreateDirectoryEntryBody:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [shop, service, person]
+        category:
+          type: string
+        description:
+          type: string
+        phone:
+          type: string
+        address:
+          type: string
+        workingHours:
+          type: string
+        mapsLink:
+          type: string
+      required: [name, type, category]
+
+    UpdateDirectoryEntryBody:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        phone:
+          type: string
+        address:
+          type: string
+        workingHours:
+          type: string
+        mapsLink:
+          type: string
+
+    EmergencyContact:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        role:
+          type: string
+          enum: [doctor, ambulance, police, blood_donor, electrician, other]
+        phone:
+          type: string
+        description:
+          type: string
+        isBloodDonor:
+          type: boolean
+        bloodGroup:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, role, phone, createdAt]
+
+    CreateEmergencyContactBody:
+      type: object
+      properties:
+        name:
+          type: string
+        role:
+          type: string
+          enum: [doctor, ambulance, police, blood_donor, electrician, other]
+        phone:
+          type: string
+        description:
+          type: string
+        isBloodDonor:
+          type: boolean
+        bloodGroup:
+          type: string
+      required: [name, role, phone]
+
+    Event:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        eventDate:
+          type: string
+          format: date-time
+        location:
+          type: string
+        category:
+          type: string
+          enum: [festival, meeting, marriage, sports, cultural, other]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, title, eventDate, category, createdAt]
+
+    CreateEventBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        eventDate:
+          type: string
+          format: date-time
+        location:
+          type: string
+        category:
+          type: string
+          enum: [festival, meeting, marriage, sports, cultural, other]
+      required: [title, eventDate, category]
+
+    JobListing:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+          enum: [job, govt_scheme, tuition, training]
+        contactName:
+          type: string
+        contactPhone:
+          type: string
+        deadline:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, title, description, type, createdAt]
+
+    CreateJobListingBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+          enum: [job, govt_scheme, tuition, training]
+        contactName:
+          type: string
+        contactPhone:
+          type: string
+        deadline:
+          type: string
+          format: date-time
+      required: [title, description, type]
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalAnnouncements:
+          type: integer
+        urgentAnnouncements:
+          type: integer
+        pendingPosts:
+          type: integer
+        approvedPosts:
+          type: integer
+        totalDirectoryEntries:
+          type: integer
+        upcomingEvents:
+          type: integer
+        totalEmergencyContacts:
+          type: integer
+        totalJobListings:
+          type: integer
+      required:
+        - totalAnnouncements
+        - urgentAnnouncements
+        - pendingPosts
+        - approvedPosts
+        - totalDirectoryEntries
+        - upcomingEvents
+        - totalEmergencyContacts
+        - totalJobListings
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [announcement, post, event, job, directory]
+        title:
+          type: string
+        description:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, type, title, createdAt]

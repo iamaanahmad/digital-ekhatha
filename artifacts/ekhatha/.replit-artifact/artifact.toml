@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Ekhatha Village"
+version = "1.0.0"
+id = "artifacts/ekhatha"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19884
+
+[services.development]
+run = "pnpm --filter @workspace/ekhatha run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/ekhatha", "run", "build" ]
+publicDir = "artifacts/ekhatha/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19884"
+BASE_PATH = "/"
