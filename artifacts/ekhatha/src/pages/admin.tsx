@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { PageHeader } from "@/components/page-header";
 import { 
-  useListPosts, getListPostsQueryKey, useUpdatePostStatus, 
+  useListPosts, getListPostsQueryKey, useUpdatePostStatus, useDeletePost,
   useListAnnouncements, getListAnnouncementsQueryKey, useCreateAnnouncement, useDeleteAnnouncement,
   useListDirectoryEntries, getListDirectoryEntriesQueryKey, useCreateDirectoryEntry, useDeleteDirectoryEntry,
   useListEvents, getListEventsQueryKey, useCreateEvent, useDeleteEvent,
