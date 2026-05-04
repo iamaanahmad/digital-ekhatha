@@ -36,8 +36,10 @@ import type {
   ListEventsParams,
   ListJobListingsParams,
   ListPostsParams,
+  NamazTimes,
   Post,
   UpdateDirectoryEntryBody,
+  UpdateNamazTimesBody,
   UpdatePostStatusBody,
 } from "./api.schemas";
 
@@ -49,6 +51,167 @@ type AwaitedInput<T> = PromiseLike<T> | T;
 type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+/**
+ * @summary Get local Masjid prayer times
+ */
+export const getGetNamazTimesUrl = () => {
+  return `/api/namaz-times`;
+};
+
+export const getNamazTimes = async (
+  options?: RequestInit,
+): Promise<NamazTimes> => {
+  return customFetch<NamazTimes>(getGetNamazTimesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetNamazTimesQueryKey = () => {
+  return [`/api/namaz-times`] as const;
+};
+
+export const getGetNamazTimesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getNamazTimes>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getNamazTimes>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetNamazTimesQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getNamazTimes>>> = ({
+    signal,
+  }) => getNamazTimes({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getNamazTimes>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetNamazTimesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getNamazTimes>>
+>;
+export type GetNamazTimesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get local Masjid prayer times
+ */
+
+export function useGetNamazTimes<
+  TData = Awaited<ReturnType<typeof getNamazTimes>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getNamazTimes>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetNamazTimesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update prayer times (admin only)
+ */
+export const getUpdateNamazTimesUrl = () => {
+  return `/api/namaz-times`;
+};
+
+export const updateNamazTimes = async (
+  updateNamazTimesBody: UpdateNamazTimesBody,
+  options?: RequestInit,
+): Promise<NamazTimes> => {
+  return customFetch<NamazTimes>(getUpdateNamazTimesUrl(), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateNamazTimesBody),
+  });
+};
+
+export const getUpdateNamazTimesMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateNamazTimes>>,
+    TError,
+    { data: BodyType<UpdateNamazTimesBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateNamazTimes>>,
+  TError,
+  { data: BodyType<UpdateNamazTimesBody> },
+  TContext
+> => {
+  const mutationKey = ["updateNamazTimes"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateNamazTimes>>,
+    { data: BodyType<UpdateNamazTimesBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return updateNamazTimes(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateNamazTimesMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateNamazTimes>>
+>;
+export type UpdateNamazTimesMutationBody = BodyType<UpdateNamazTimesBody>;
+export type UpdateNamazTimesMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update prayer times (admin only)
+ */
+export const useUpdateNamazTimes = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateNamazTimes>>,
+    TError,
+    { data: BodyType<UpdateNamazTimesBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateNamazTimes>>,
+  TError,
+  { data: BodyType<UpdateNamazTimesBody> },
+  TContext
+> => {
+  return useMutation(getUpdateNamazTimesMutationOptions(options));
+};
 
 /**
  * @summary Health check

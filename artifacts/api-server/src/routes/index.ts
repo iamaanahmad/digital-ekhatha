@@ -8,6 +8,7 @@ import eventsRouter from "./events";
 import jobsRouter from "./jobs";
 import dashboardRouter from "./dashboard";
 import rolesRouter from "./roles";
+import namazTimesRouter from "./namaz-times";
 
 const router: IRouter = Router();
 
@@ -20,5 +21,6 @@ router.use(eventsRouter);
 router.use(jobsRouter);
 router.use(dashboardRouter);
 router.use(rolesRouter);
+router.use(namazTimesRouter);
 
 export default router;

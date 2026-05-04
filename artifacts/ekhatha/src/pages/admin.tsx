@@ -7,7 +7,8 @@ import {
   useListEvents, getListEventsQueryKey, useCreateEvent, useDeleteEvent,
   useListJobListings, getListJobListingsQueryKey, useCreateJobListing, useDeleteJobListing,
   useListEmergencyContacts, getListEmergencyContactsQueryKey, useCreateEmergencyContact, useDeleteEmergencyContact,
-  CreateAnnouncementBodyCategory, CreateDirectoryEntryBodyType, CreateEventBodyCategory, CreateJobListingBodyType, CreateEmergencyContactBodyRole
+  CreateAnnouncementBodyCategory, CreateDirectoryEntryBodyType, CreateEventBodyCategory, CreateJobListingBodyType, CreateEmergencyContactBodyRole,
+  useGetNamazTimes, getGetNamazTimesQueryKey, useUpdateNamazTimes,
 } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -91,6 +92,7 @@ export default function Admin() {
                   <TabsTrigger value="events" className="text-base px-6">{t.admin.events}</TabsTrigger>
                   <TabsTrigger value="jobs" className="text-base px-6">{t.admin.jobs}</TabsTrigger>
                   <TabsTrigger value="emergency" className="text-base px-6">{t.admin.emergency}</TabsTrigger>
+                  <TabsTrigger value="namaz" className="text-base px-6">🕌 نمازٕ</TabsTrigger>
                   {isSuperAdmin && (
                     <TabsTrigger value="users" className="text-base px-6">{t.admin.users}</TabsTrigger>
                   )}
@@ -114,6 +116,9 @@ export default function Admin() {
               </TabsContent>
               <TabsContent value="emergency" className="mt-6 space-y-4">
                 <EmergencyAdmin />
+              </TabsContent>
+              <TabsContent value="namaz" className="mt-6 space-y-4">
+                <NamazTimesAdmin />
               </TabsContent>
               {isSuperAdmin && (
                 <TabsContent value="users" className="mt-6 space-y-4">
@@ -818,6 +823,99 @@ function UsersAdmin() {
           ))
         )}
       </div>
+    </div>
+  );
+}
+
+function NamazTimesAdmin() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const { data: current, isLoading } = useGetNamazTimes({
+    query: { queryKey: getGetNamazTimesQueryKey() }
+  });
+  const [fajr, setFajr] = useState("");
+  const [dhuhr, setDhuhr] = useState("");
+  const [asr, setAsr] = useState("");
+  const [maghrib, setMaghrib] = useState("");
+  const [isha, setIsha] = useState("");
+
+  useEffect(() => {
+    if (current) {
+      setFajr(current.fajr);
+      setDhuhr(current.dhuhr);
+      setAsr(current.asr);
+      setMaghrib(current.maghrib);
+      setIsha(current.isha);
+    }
+  }, [current]);
+
+  const updateMutation = useUpdateNamazTimes({
+    mutation: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: getGetNamazTimesQueryKey() });
+        toast({ title: "Prayer times updated", description: "The Masjid prayer times have been saved." });
+      },
+      onError: () => {
+        toast({ title: "Failed to save", variant: "destructive" });
+      },
+    },
+  });
+
+  const handleSave = () => {
+    updateMutation.mutate({ data: { fajr, dhuhr, asr, maghrib, isha } });
+  };
+
+  const PRAYERS = [
+    { key: "fajr",    label: "فجر  Fajr",    icon: "🌙", value: fajr,    set: setFajr    },
+    { key: "dhuhr",   label: "ظہر  Dhuhr",   icon: "☀️", value: dhuhr,   set: setDhuhr   },
+    { key: "asr",     label: "عصر  Asr",     icon: "🌤️", value: asr,     set: setAsr     },
+    { key: "maghrib", label: "مغرب  Maghrib", icon: "🌅", value: maghrib, set: setMaghrib },
+    { key: "isha",    label: "عشاء  Isha",   icon: "🌃", value: isha,    set: setIsha    },
+  ];
+
+  return (
+    <div className="max-w-lg space-y-4">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <span className="text-xl">🕌</span> Ekhatha Masjid — Prayer Times
+          </CardTitle>
+          <CardDescription>
+            Set the local prayer times for Ekhatha Masjid. These are shown to all villagers on the dashboard.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {isLoading ? (
+            <div className="space-y-3">
+              {Array(5).fill(0).map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 gap-3">
+                {PRAYERS.map((p) => (
+                  <div key={p.key} className="flex items-center gap-3">
+                    <span className="text-xl w-8 shrink-0 text-center">{p.icon}</span>
+                    <label className="w-36 text-sm font-semibold shrink-0 text-right">{p.label}</label>
+                    <Input
+                      value={p.value}
+                      onChange={(e) => p.set(e.target.value)}
+                      placeholder="e.g. 4:30 AM"
+                      className="flex-1"
+                    />
+                  </div>
+                ))}
+              </div>
+              <Button
+                onClick={handleSave}
+                disabled={updateMutation.isPending}
+                className="w-full mt-2"
+              >
+                {updateMutation.isPending ? "Saving..." : "Save Prayer Times"}
+              </Button>
+            </>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

@@ -50,9 +50,8 @@ export default defineConfig({
     output: {
       workspace: apiZodSrc,
       client: "zod",
-      target: "generated",
-      mode: "split",
-      clean: true,
+      target: "generated/api.ts",
+      clean: false,
       prettier: true,
       override: {
         zod: {

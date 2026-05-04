@@ -8,6 +8,40 @@
 import * as zod from "zod";
 
 /**
+ * @summary Get local Masjid prayer times
+ */
+export const GetNamazTimesResponse = zod.object({
+  id: zod.number(),
+  fajr: zod.string(),
+  dhuhr: zod.string(),
+  asr: zod.string(),
+  maghrib: zod.string(),
+  isha: zod.string(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update prayer times (admin only)
+ */
+export const UpdateNamazTimesBody = zod.object({
+  fajr: zod.string().optional(),
+  dhuhr: zod.string().optional(),
+  asr: zod.string().optional(),
+  maghrib: zod.string().optional(),
+  isha: zod.string().optional(),
+});
+
+export const UpdateNamazTimesResponse = zod.object({
+  id: zod.number(),
+  fajr: zod.string(),
+  dhuhr: zod.string(),
+  asr: zod.string(),
+  maghrib: zod.string(),
+  isha: zod.string(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({

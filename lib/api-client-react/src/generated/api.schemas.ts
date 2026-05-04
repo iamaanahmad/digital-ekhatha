@@ -299,6 +299,24 @@ export interface DashboardSummary {
   totalJobListings: number;
 }
 
+export interface NamazTimes {
+  id: number;
+  fajr: string;
+  dhuhr: string;
+  asr: string;
+  maghrib: string;
+  isha: string;
+  updatedAt: string;
+}
+
+export interface UpdateNamazTimesBody {
+  fajr?: string;
+  dhuhr?: string;
+  asr?: string;
+  maghrib?: string;
+  isha?: string;
+}
+
 export type ActivityItemType =
   (typeof ActivityItemType)[keyof typeof ActivityItemType];
 

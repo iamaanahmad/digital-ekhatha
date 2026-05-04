@@ -24,8 +24,40 @@ tags:
     description: Jobs and education
   - name: dashboard
     description: Dashboard summary
+  - name: namaz-times
+    description: Local Masjid prayer times
 
 paths:
+  /namaz-times:
+    get:
+      operationId: getNamazTimes
+      tags: [namaz-times]
+      summary: Get local Masjid prayer times
+      responses:
+        "200":
+          description: Prayer times
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NamazTimes"
+    put:
+      operationId: updateNamazTimes
+      tags: [namaz-times]
+      summary: Update prayer times (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateNamazTimesBody"
+      responses:
+        "200":
+          description: Updated prayer times
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NamazTimes"
+
   /healthz:
     get:
       operationId: healthCheck
@@ -800,6 +832,40 @@ components:
         - upcomingEvents
         - totalEmergencyContacts
         - totalJobListings
+
+    NamazTimes:
+      type: object
+      properties:
+        id:
+          type: integer
+        fajr:
+          type: string
+        dhuhr:
+          type: string
+        asr:
+          type: string
+        maghrib:
+          type: string
+        isha:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, fajr, dhuhr, asr, maghrib, isha, updatedAt]
+
+    UpdateNamazTimesBody:
+      type: object
+      properties:
+        fajr:
+          type: string
+        dhuhr:
+          type: string
+        asr:
+          type: string
+        maghrib:
+          type: string
+        isha:
+          type: string
 
     ActivityItem:
       type: object
